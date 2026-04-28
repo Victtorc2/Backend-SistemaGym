@@ -75,7 +75,7 @@ def toggle_user_status(
     current_user: User = Depends(require_role("admin")),
     db: Session = Depends(get_db),
 ):
-    """Alterna el estado activo/inactivo de un usuario"""
+    """Alterna el estado activo/inactivo de un usuario."""
     user = db.query(User).filter(User.id == user_id).first()
     if not user:
         raise HTTPException(

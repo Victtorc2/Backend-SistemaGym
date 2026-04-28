@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from app.models.asistencia import Asistencia
     from app.models.membresia import Membresia
     from app.models.pago import Pago
+    from app.models.venta import Venta
 
 RoleType = Literal["admin", "cliente"]
 
@@ -22,6 +23,18 @@ class User(Base):
     nombre: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True, nullable=False)
     password: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    # DNI — nullable para compatibilidad con usuarios existentes
+    # Único cuando se provee (no puede haber dos clientes con el mismo DNI)
+    dni: Mapped[str | None] = mapped_column(
+        String(20),
+        nullable=True,
+        unique=True,
+        index=True,
+        default=None,
+        comment="Documento de identidad — permite búsqueda historial de compras",
+    )
+
     role: Mapped[str] = mapped_column(
         Enum("admin", "cliente", name="role_enum"),
         nullable=False, default="cliente", server_default="cliente",
@@ -35,6 +48,7 @@ class User(Base):
         default=lambda: datetime.now(timezone.utc),
     )
 
+    # ── Relaciones ────────────────────────────────────────────────────────────
     membresias: Mapped[list["Membresia"]] = relationship(
         "Membresia", back_populates="usuario", cascade="all, delete-orphan", lazy="select"
     )
@@ -43,6 +57,9 @@ class User(Base):
     )
     asistencias: Mapped[list["Asistencia"]] = relationship(
         "Asistencia", back_populates="usuario", cascade="all, delete-orphan", lazy="select"
+    )
+    ventas: Mapped[list["Venta"]] = relationship(
+        "Venta", back_populates="usuario", cascade="all, delete-orphan", lazy="select"
     )
 
     def __repr__(self) -> str:
